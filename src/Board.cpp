@@ -7,8 +7,16 @@ Board::Board(sf::RenderWindow& _window) : window(_window)
     current_turn = 0;
 }
 
-void Board::update()
+std::vector<Move> Board::update()
 {
+    std::vector<Move> to_send;
+    if (!moves.empty())
+    {
+        to_send.emplace_back(moves.back());
+        moves.clear();
+    }
+
+    return to_send;
 
 }
 
@@ -89,11 +97,11 @@ void Board::init()
     current_turn = 0;
 }
 
-void Board::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
+void Board::mouseButtonPressed(const sf::Event::MouseButtonPressed* event, int player)
 {
     if (hover_tile != nullptr && hover_tile->getPiece() != nullptr)
     {
-        if (hover_tile->getPiece()->getPlayerID() == current_turn)
+        if (hover_tile->getPiece()->getPlayerID() == current_turn && player == current_turn)
         {
             hover_tile->clicked(event, held_piece);
         }
@@ -127,6 +135,11 @@ void Board::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
                 std::cout << "Piece moved from (" << piece->getOrigin().x << "," << piece->getOrigin().y
                     << ") to (" << piece->getDestination().x << "," << piece->getDestination().y << ")." << std::endl;
                 //If the piece has been placed, and it's not where it came from, end the turn
+                
+                Move temp;
+                temp.origin = static_cast<sf::Vector2f>( piece->getOrigin());
+                temp.destination = static_cast<sf::Vector2f>(piece->getDestination());
+                moves.emplace_back(temp);
                 endTurn();
             }
         }
@@ -216,4 +229,12 @@ void Board::endTurn()
     {
         current_turn = 0;
     }
+}
+
+void Board::moveByCoords(sf::Vector2f _origin, sf::Vector2f _destination)
+{
+    Tile& _tile = *grid[_destination.x + (_destination.y * grid_size.x)];
+    grid[_origin.x + (_origin.y * grid_size.x)].get()->movePiece(_tile);
+    endTurn();
+    std::cout << "Moved";
 }

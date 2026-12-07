@@ -9,18 +9,27 @@ enum Colour // This ordering is important!
 	RED,
 	BLACK
 };
+struct Move
+{
+public:
+	sf::Vector2f origin;
+	sf::Vector2f destination;
+};
 
 class Board
 {
 public:
 	Board(sf::RenderWindow& _window);
 	void init();
+	void mouseButtonPressed(const sf::Event::MouseButtonPressed* event, int player);
 	void render();
-	void update();
-	void mouseButtonPressed(const sf::Event::MouseButtonPressed* event);
+    std::vector<Move>update();
 	void mouseButtonReleased(const sf::Event::MouseButtonReleased* event);
 	void mouseMoved(const sf::Event::MouseMoved* event);
 	void endTurn();
+
+
+	void moveByCoords(sf::Vector2f _origin, sf::Vector2f _destination);
 
 private:
 	sf::RenderWindow& window;
@@ -47,6 +56,8 @@ private:
 	//Mouse interactions with the board & pieces Maybe change these to weak pointers
 	std::shared_ptr<Piece> held_piece = nullptr;
 	std::shared_ptr<Tile> hover_tile = nullptr;
+
+	std::vector<Move> moves;
 
 	int current_turn;
 };

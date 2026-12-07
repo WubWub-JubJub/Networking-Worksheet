@@ -5,6 +5,10 @@ Client::Client(std::shared_ptr<Board> _board) : board(_board)
 {
 }
 
+Client::~Client()
+{
+}
+
 sf::Packet Client::packData(std::string _string, sf::Vector2f _origin, sf::Vector2f _destination) const
 {
 	sf::Packet packet;
@@ -36,6 +40,7 @@ void Client::connect()
 
 void Client::input()
 {
+	
 	while (running)
 	{
 		std::string str;
@@ -54,46 +59,67 @@ void Client::run()
 	running = true;
 	std::thread input_thread([&] {input();});
 	input_thread.detach();
-
-	while (running)
-	{
-		char static_buffer[1028];
-		while (connected)
+	std::thread run_thread([&] {
+		while (running)
 		{
-			std::size_t received;
-			sf::Socket::Status status = socket->receive(static_buffer, 1028, received);
-
-			if (status == sf::Socket::Status::Disconnected)
+			char static_buffer[1028];
+			while (connected)
 			{
-				connected = false;
-				std::cout << "Clean disconnected" << std::endl;
-				socket->disconnect();
-				break;
-			}
-			else
-			{
-				if (received < 1028) static_buffer[received] = '\0';
-				std::cout << static_buffer << std::endl;
+				std::size_t received;
+				sf::Socket::Status status = socket->receive(static_buffer, 1028, received);
 
-				sf::Packet packet;
-				sf::Socket::Status status = socket->receive(packet);
-
-				std::string string;
-				sf::Vector2f origin;
-				sf::Vector2f destination;
-				unpackData(packet, string, origin, destination);
-
-				std::string str;
-				std::getline(std::cin, str);
-				std::cin.clear();
-
-				sf::Packet packet = packData(str);
-
-				if (connected)
+				if (status == sf::Socket::Status::Disconnected)
 				{
-					socket->send(packet);
+					connected = false;
+					std::cout << "Clean disconnected" << std::endl;
+					socket->disconnect();
+					break;
+				}
+				else
+				{
+					if (received < 1028) static_buffer[received] = '\0';
+					std::cout << static_buffer << std::endl;
+
+					sf::Packet packet;
+					sf::Socket::Status status = socket->receive(packet);
+
+					std::string string;
+					sf::Vector2f origin;
+					sf::Vector2f destination;
+					unpackData(packet, string, origin, destination);
+					if (string.length() > 0)
+					{
+						std::cout << string << std::endl;
+					}
+					if (origin.x >= 0 && destination.x >= 0)
+					{
+						std::lock_guard<std::mutex>; //lck(board_mutex);
+						board->moveByCoords(origin, destination);
+					}
+					//std::string str;
+					//std::getline(std::cin, str);
+					//std::cin.clear();
+					//sf::Packet packet = packData(str);
+					//if (connected)
+					//{
+					//	socket->send(packet);
+					//}
+
+
 				}
 			}
 		}
+		});
+	run_thread.detach();
+}
+
+void Client::input(sf::Packet _packet)
+{
+	sf::Packet packet;
+	packet = _packet;
+
+	if (connected)
+	{
+		socket->send(packet);
 	}
 }

@@ -37,5 +37,6 @@ class Game
 	};
 
 	int state = GameState::MENU;
+	int player = -1;
 };
 

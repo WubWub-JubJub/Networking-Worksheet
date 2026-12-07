@@ -33,7 +33,20 @@ bool Game::init()
 
 void Game::update(float dt)
 {
-
+    std::vector<Move> moves = board->update();
+    if (!moves.empty())
+    {
+        if (server != nullptr)
+        {
+            sf::Packet packet = server->packData("", moves.back().origin, moves.back().destination);
+            server->input(packet);
+        }
+        else if (client != nullptr)
+        {
+            sf::Packet packet = client->packData("", moves.back().origin, moves.back().destination);
+            client->input(packet);
+        }
+    }
 }
 
 void Game::render()
@@ -48,6 +61,10 @@ void Game::render()
             window.draw(*join_text.getText());
             break;
         } 
+        case GAMEPLAY:
+        {
+            board->render();
+        }
        
 
     }
@@ -56,14 +73,7 @@ void Game::render()
 
 void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
 {
-    board->mouseButtonPressed(event);
-   
-}
-
-void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
-{
-    board->mouseButtonReleased(event); 
-    
+    board->mouseButtonPressed(event,player);  
     switch(state)
     {
         case GameState::MENU:
@@ -72,23 +82,33 @@ void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
             {
                 state = GAMEPLAY;
                 std::cout << "creating server" << std::endl;
-                server = std::make_unique<Server>();
+                server = std::make_unique<Server>(board);
                 server->init();
                 server->run();
+                player = 0;
             }
             else if (join_text.getText()->getGlobalBounds().contains(sf::Vector2f(event->position)))
             {
                 state = GAMEPLAY;
                 std::cout << "Attempting to connect to Seerver" << std::endl;
-                client = std::make_unique<Client>();
+                client = std::make_unique<Client>(board);
                 client->connect();
                 client->run();
+                player = 1;
             }
                 
      
             break;
         }
     }
+   
+}
+
+void Game::mouseButtonReleased(const sf::Event::MouseButtonReleased* event)
+{
+    board->mouseButtonReleased(event); 
+    
+  
 }
 
 void Game::keyPressed(const sf::Event::KeyPressed* event)

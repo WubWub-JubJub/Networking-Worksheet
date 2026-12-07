@@ -8,13 +8,16 @@ class Client
 {
 public:
 	Client(std::shared_ptr<Board> _board);
+	~Client();
 	sf::Packet packData(std::string _string = "", sf::Vector2f _origin = {-1,-1}, sf::Vector2f _destination = {-1,-1}) const;
 	void unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination);
 	void connect();
 	void input();
 	void run();
+	void input(sf::Packet _packet);
 	std::atomic<bool> running = false;
 	std::atomic<bool> connected = false;
+	void send_move();
 
 private:
 	std::unique_ptr<sf::TcpSocket> socket;
