@@ -1,4 +1,20 @@
 #include "Client.h"
+#include "Server.h"
+
+Client::Client(std::shared_ptr<Board> _board) : board(_board)
+{
+}
+
+sf::Packet Client::packData(std::string _string, sf::Vector2f _origin, sf::Vector2f _destination) const
+{
+	sf::Packet packet;
+	packet << _string << _origin.x << _origin.y << _destination.x << _destination.y;
+	return packet;
+}
+void Client::unpackData(sf::Packet _packet, std::string& _string, sf::Vector2f& _origin, sf::Vector2f& _destination)
+{
+	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
+}
 
 void Client::connect()
 {
@@ -58,6 +74,25 @@ void Client::run()
 			{
 				if (received < 1028) static_buffer[received] = '\0';
 				std::cout << static_buffer << std::endl;
+
+				sf::Packet packet;
+				sf::Socket::Status status = socket->receive(packet);
+
+				std::string string;
+				sf::Vector2f origin;
+				sf::Vector2f destination;
+				unpackData(packet, string, origin, destination);
+
+				std::string str;
+				std::getline(std::cin, str);
+				std::cin.clear();
+
+				sf::Packet packet = packData(str);
+
+				if (connected)
+				{
+					socket->send(packet);
+				}
 			}
 		}
 	}

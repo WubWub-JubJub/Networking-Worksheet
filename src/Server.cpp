@@ -1,4 +1,19 @@
 #include "Server.h"
+#include "Board.h"
+
+Server::Server(std::shared_ptr<Board> _board) : board(_board)
+{
+}
+sf::Packet Server::packData(sf::Packet _packet, std::string _string, sf::Vector2f _origin, sf::Vector2f _destination) const
+{
+	sf::Packet packet;
+	packet << _string << _origin.x << _origin.y << _destination.x << _destination.y;
+	return packet;
+}
+void Server::unpackData(sf::Packet _packet, std::string _string = "", sf::Vector2f _origin = { -1,-1 }, sf::Vector2f _destination = { -1,-1 })
+{
+	_packet >> _string >> _origin.x >> _origin.y >> _destination.x >> _destination.y;
+}
 
 void Server::init()
 {
@@ -77,8 +92,27 @@ void Server::listen(sf::TcpSocket& c_socket)
 			std::cout << "Disconnected " << std::endl;
 		}
 
-		if (received < 1028) { data[received] = '\0'; }	
+		//if (received < 1028) { data[received] = '\0'; }	
 		relay(data, c_socket);
+
+		sf::Packet packet;
+		sf::Socket::Status;
+
+		std::string string;
+		sf::Vector2f origin;
+		sf::Vector2f destination;
+		unpackData(packet, string, origin, destination);
+
+		std::string str;
+		std::getline(std::cin, str);
+		std::cin.clear();
+
+		
+
+		
+
+
+
 
 		std::cout << reinterpret_cast<char*>(data) << std::endl;
 	}
