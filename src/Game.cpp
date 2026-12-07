@@ -94,7 +94,7 @@ void Game::mouseButtonPressed(const sf::Event::MouseButtonPressed* event)
                 client = std::make_unique<Client>(board);
                 client->connect();
                 client->run();
-                player = 1;
+                player =1;
             }
                 
      

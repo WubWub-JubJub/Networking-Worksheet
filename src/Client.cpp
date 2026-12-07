@@ -57,16 +57,17 @@ void Client::input()
 void Client::run()
 {
 	running = true;
-	std::thread input_thread([&] {input();});
-	input_thread.detach();
+	//std::thread input_thread([&] {input();});
+	//input_thread.detach();
 	std::thread run_thread([&] {
 		while (running)
 		{
-			char static_buffer[1028];
+			//char static_buffer[1028];
+			sf::Packet packet;
 			while (connected)
 			{
 				std::size_t received;
-				sf::Socket::Status status = socket->receive(static_buffer, 1028, received);
+				sf::Socket::Status status = socket->receive(packet);
 
 				if (status == sf::Socket::Status::Disconnected)
 				{
@@ -77,11 +78,8 @@ void Client::run()
 				}
 				else
 				{
-					if (received < 1028) static_buffer[received] = '\0';
-					std::cout << static_buffer << std::endl;
-
-					sf::Packet packet;
-					sf::Socket::Status status = socket->receive(packet);
+					/*if (received < 1028) static_buffer[received] = '\0';
+					std::cout << static_buffer << std::endl;*/
 
 					std::string string;
 					sf::Vector2f origin;
@@ -93,7 +91,7 @@ void Client::run()
 					}
 					if (origin.x >= 0 && destination.x >= 0)
 					{
-						std::lock_guard<std::mutex>; //lck(board_mutex);
+						//std::lock_guard<std::mutex>; //lck(board_mutex);
 						board->moveByCoords(origin, destination);
 					}
 					//std::string str;

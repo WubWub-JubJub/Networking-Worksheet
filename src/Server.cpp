@@ -93,7 +93,7 @@ void Server::listen(sf::TcpSocket& c_socket)
 	while (continue_receiving)
 	{
 		sf::Socket::Status status = c_socket.receive(packet);
-
+		 //SOMEWHEWERRE HERREEEE!!!!!!
 		if (status == sf::Socket::Status::Disconnected)
 		{
 			continue_receiving = false;
@@ -136,9 +136,11 @@ void Server::relay(sf::Packet _packet, sf::TcpSocket& c_socket)
 	std::lock_guard<std::mutex> lck(mutex);
 	for (std::unique_ptr<sf::TcpSocket>& connection : connections)
 	{
+
 		if (connection->getRemotePort() != c_socket.getRemotePort())
 		{
-			connection->send(_packet);
+			sf::Packet new_packet = packData(string, origin, destination);
+			connection->send(new_packet);
 		}
 	}
 }
