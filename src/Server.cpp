@@ -32,8 +32,6 @@ void Server::init()
 
 void Server::run()
 {
-	//std::thread input_thread([&] {input();});
-	//input_thread.detach();
 
 	std::thread run_thread([&] {
 		while (running)
@@ -86,25 +84,19 @@ void Server::listen(sf::TcpSocket& c_socket)
 {
 	bool continue_receiving = true;
 
-	//char data[1028];
 	sf::Packet packet;
 	std::size_t received;
 
 	while (continue_receiving)
 	{
 		sf::Socket::Status status = c_socket.receive(packet);
-		 //SOMEWHEWERRE HERREEEE!!!!!!
 		if (status == sf::Socket::Status::Disconnected)
 		{
 			continue_receiving = false;
 			std::cout << "Disconnected " << std::endl;
 		}
 
-		//if (received < 1028) { data[received] = '\0'; }	
 		relay(packet, c_socket);
-
-		
-	
 		std::lock_guard<std::mutex> lck(mutex);
 		std::string string;
 		sf::Vector2f origin;
@@ -119,15 +111,12 @@ void Server::listen(sf::TcpSocket& c_socket)
 		{
 			board->moveByCoords(origin, destination);
 		}
-		//std::cout << reinterpret_cast<char*>(data) << std::endl;
 	}
 	c_socket.disconnect();
 }
 
 void Server::relay(sf::Packet _packet, sf::TcpSocket& c_socket)
 {
-	//char* message = reinterpret_cast<char*>(buffer.data());
-
 	std::string string;
 	sf::Vector2f origin;
 	sf::Vector2f destination;
@@ -136,7 +125,6 @@ void Server::relay(sf::Packet _packet, sf::TcpSocket& c_socket)
 	std::lock_guard<std::mutex> lck(mutex);
 	for (std::unique_ptr<sf::TcpSocket>& connection : connections)
 	{
-
 		if (connection->getRemotePort() != c_socket.getRemotePort())
 		{
 			sf::Packet new_packet = packData(string, origin, destination);
@@ -153,6 +141,5 @@ void Server::input(sf::Packet _packet)
 	for (std::unique_ptr<sf::TcpSocket>& connection : connections)
 	{
 		connection->send(packet);
-	}
-	
+	}	
 }
